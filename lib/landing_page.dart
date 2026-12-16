@@ -7,7 +7,13 @@ class LandingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(child: Column(children: [_GreenHeader()])),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [_GreenHeader(), SizedBox(height: 24), _CategoryCards()],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -184,6 +190,91 @@ class _OfferBanner extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CategoryCards extends StatelessWidget {
+  const _CategoryCards();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _CategoryCard(
+                title: 'Food',
+                time: 'In 30 min',
+                icon: Icons.fastfood,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: _CategoryCard(
+                title: 'Market',
+                time: 'In 35 min',
+                icon: Icons.shopping_basket,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: _CategoryCard(
+                title: 'Delivery',
+                time: 'In 1 hour',
+                icon: Icons.local_shipping,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.title,
+    required this.time,
+    required this.icon,
+  });
+
+  final String title;
+  final String time;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD9FFD9),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            time,
+            style: const TextStyle(fontSize: 11, color: Colors.black87),
+          ),
+          const Spacer(),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Icon(icon, size: 32, color: const Color(0xFF246B35)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
