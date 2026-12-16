@@ -209,7 +209,7 @@ class _CategoryCards extends StatelessWidget {
               child: _CategoryCard(
                 title: 'Food',
                 time: 'In 30 min',
-                icon: Icons.fastfood,
+                imagePath: 'assets/images/food.png',
               ),
             ),
             SizedBox(width: 12),
@@ -217,7 +217,7 @@ class _CategoryCards extends StatelessWidget {
               child: _CategoryCard(
                 title: 'Market',
                 time: 'In 35 min',
-                icon: Icons.shopping_basket,
+                imagePath: 'assets/images/market.png',
               ),
             ),
             SizedBox(width: 12),
@@ -225,7 +225,7 @@ class _CategoryCards extends StatelessWidget {
               child: _CategoryCard(
                 title: 'Delivery',
                 time: 'In 1 hour',
-                icon: Icons.local_shipping,
+                imagePath: 'assets/images/delivery.png',
               ),
             ),
           ],
@@ -239,12 +239,12 @@ class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.title,
     required this.time,
-    required this.icon,
+    required this.imagePath,
   });
 
   final String title;
   final String time;
-  final IconData icon;
+  final String imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +270,12 @@ class _CategoryCard extends StatelessWidget {
             alignment: Alignment.bottomRight,
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Icon(icon, size: 32, color: const Color(0xFF246B35)),
+              child: Image.asset(
+                imagePath,
+                width: 70,
+                height: 60,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ],
