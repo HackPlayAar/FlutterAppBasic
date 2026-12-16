@@ -10,10 +10,20 @@ class LandingPage extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
-            children: [_GreenHeader(), SizedBox(height: 24), _CategoryCards()],
+            children: [
+              _GreenHeader(),
+              SizedBox(height: 24),
+              _CategoryCards(),
+              SizedBox(height: 24),
+              _PopluarBrands(),
+              SizedBox(height: 20),
+              _SubwayCard(),
+              SizedBox(height: 20),
+            ],
           ),
         ),
       ),
+      bottomNavigationBar: _LandingFooter(),
     );
   }
 }
@@ -277,6 +287,127 @@ class _CategoryCard extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PopluarBrands extends StatelessWidget {
+  const _PopluarBrands();
+
+  @override
+  Widget build(BuildContext context) {
+    const brands = {
+      'Grab': 'assets/images/grab.png',
+      'Uber': 'assets/images/uber.png',
+      "McDonald's": 'assets/images/mcdonalds.png',
+      'Swiggy': 'assets/images/swiggy.png',
+      'Zomato': 'assets/images/zomato.png',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Popular Brand',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            spacing: 8,
+            children: [
+              for (final brand in brands.entries)
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.asset(
+                        brand.value,
+                        fit: BoxFit.cover,
+                        semanticLabel: brand.key,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubwayCard extends StatelessWidget {
+  const _SubwayCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFB7E3BE),
+          border: Border.all(color: const Color(0xFFB7E3BE)),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            const Expanded(
+              flex: 2,
+              child: Text(
+                'Subway',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF173B24),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 3,
+              child: Image.asset(
+                'assets/images/subway_san.png',
+                height: 80,
+                alignment: Alignment.centerRight,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LandingFooter extends StatelessWidget {
+  const _LandingFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      child: NavigationBar(
+        height: 60,
+        backgroundColor: Color(0xFF86FF73),
+        indicatorColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(
+            icon: Icon(Icons.location_on_outlined),
+            label: 'Location',
+          ),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Settings',
           ),
         ],
       ),
