@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'offers_api.dart';
 import 'settings.dart';
 
 class LandingPage extends StatelessWidget {
@@ -16,9 +18,7 @@ class LandingPage extends StatelessWidget {
               SizedBox(height: 24),
               _CategoryCards(),
               SizedBox(height: 24),
-              _PopluarBrands(),
-              SizedBox(height: 20),
-              _SubwayCard(),
+              _HomeOffers(),
               SizedBox(height: 20),
             ],
           ),
@@ -295,8 +295,84 @@ class _CategoryCard extends StatelessWidget {
   }
 }
 
-class _PopluarBrands extends StatelessWidget {
-  const _PopluarBrands();
+class _HomeOffers extends StatefulWidget {
+  const _HomeOffers();
+
+  @override
+  State<_HomeOffers> createState() => _HomeOffersState();
+}
+
+class _HomeOffersState extends State<_HomeOffers> {
+  late Future<List<Offer>> _offers = fetchOffers();
+  String? _selectedBrand;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _PopularBrands(
+          onBrandTap: (brand) => setState(() => _selectedBrand = brand),
+        ),
+        const SizedBox(height: 20),
+        FutureBuilder<List<Offer>>(
+          future: _offers,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const CircularProgressIndicator(
+                semanticsLabel: 'Loading offers',
+              );
+            }
+            if (snapshot.hasError) {
+              return TextButton(
+                onPressed: () => setState(() => _offers = fetchOffers()),
+                child: const Text('Could not load offers. Retry'),
+              );
+            }
+
+            final offers = snapshot.data ?? const <Offer>[];
+            final selectedBrand = _selectedBrand;
+            final subwayOffer = offers
+                .where((offer) => offer.brand.trim().toLowerCase() == 'subway')
+                .firstOrNull;
+            final brandOffers = offers.where(
+              (offer) =>
+                  offer.brand.trim().toLowerCase() ==
+                  selectedBrand?.toLowerCase(),
+            );
+
+            return Column(
+              children: [
+                if (selectedBrand != null) ...[
+                  Text(
+                    '$selectedBrand offers',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (brandOffers.isEmpty)
+                    const Text('No offers available for this brand.'),
+                  for (final offer in brandOffers)
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                      ),
+                      title: Text(offer.title),
+                      subtitle: Text(offer.description),
+                    ),
+                  const SizedBox(height: 16),
+                ],
+                _SubwayCard(offer: subwayOffer),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _PopularBrands extends StatelessWidget {
+  const _PopularBrands({required this.onBrandTap});
+
+  final ValueChanged<String> onBrandTap;
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +390,7 @@ class _PopluarBrands extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Popular Brand',
+            'Popular Brands',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
@@ -323,14 +399,18 @@ class _PopluarBrands extends StatelessWidget {
             children: [
               for (final brand in brands.entries)
                 Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Image.asset(
-                        brand.value,
-                        fit: BoxFit.cover,
-                        semanticLabel: brand.key,
+                  child: InkWell(
+                    onTap: () => onBrandTap(brand.key),
+                    borderRadius: BorderRadius.circular(6),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.asset(
+                          brand.value,
+                          fit: BoxFit.cover,
+                          semanticLabel: '${brand.key} offers',
+                        ),
                       ),
                     ),
                   ),
@@ -344,7 +424,9 @@ class _PopluarBrands extends StatelessWidget {
 }
 
 class _SubwayCard extends StatelessWidget {
-  const _SubwayCard();
+  const _SubwayCard({required this.offer});
+
+  final Offer? offer;
 
   @override
   Widget build(BuildContext context) {
@@ -359,15 +441,26 @@ class _SubwayCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               flex: 2,
-              child: Text(
-                'Subway',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF173B24),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Subway',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF173B24),
+                    ),
+                  ),
+                  Text(offer?.title ?? 'No offers right now'),
+                  if (offer case final current?)
+                    Text(
+                      current.description,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                ],
               ),
             ),
             const SizedBox(width: 12),
@@ -402,9 +495,7 @@ class _LandingFooter extends StatelessWidget {
         onDestinationSelected: (index) {
           if (index == 3) {
             Navigator.of(context).push(
-              MaterialPageRoute<void>      (
-          builder: (_) => const SettingsPage(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
             );
           }
         },
