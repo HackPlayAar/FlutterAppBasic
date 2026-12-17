@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
@@ -123,6 +124,8 @@ def get_offer(offer_id: int):
 
 @app.post("/offers", response_model=Offer, status_code=201)
 def create_offer(offer: OfferCreate):
+    if os.getenv("ALLOW_OFFER_WRITES") != "true":
+        raise HTTPException(status_code=403, detail="Manual offer creation is disabled")
     with closing(open_db()) as db, db:
         result = db.execute(
             """
