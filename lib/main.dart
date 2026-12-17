@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
-import 'landing_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
+import 'landing_page.dart';
+import 'login.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: const String.fromEnvironment('supabase_url'),
+    publishableKey: const String.fromEnvironment('supabase_public_key'),
+  );
+
   runApp(const MyApp());
 }
 
@@ -31,9 +41,34 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const LandingPage(),
+      home: const AuthGate(),
       debugShowCheckedModeBanner: false,
     );
   }
 }
 
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = Supabase.instance.client.auth;
+
+    return StreamBuilder<AuthState>(
+      stream: auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        if (auth.currentSession != null) {
+          return const LandingPage();
+        }
+
+        return LoginPage(
+          onGoogleSignIn: () => auth.signInWithOAuth(
+            OAuthProvider.google,
+            redirectTo: 'com.example.myapp://login-callback',
+            authScreenLaunchMode: LaunchMode.externalApplication,
+          ),
+        );
+      },
+    );
+  }
+}
