@@ -28,9 +28,11 @@ Future<List<Offer>> fetchOffers() async {
   );
   if (baseUrl.isEmpty) throw StateError('OFFERS_API_URL is missing.');
 
-  final response = await http
-      .get(Uri.parse(baseUrl).resolve('/offers'))
-      .timeout(const Duration(seconds: 10));
+  final offersUri = Uri.parse(baseUrl).resolve('/offers');
+  final timeout = offersUri.host.endsWith('.onrender.com')
+      ? const Duration(seconds: 90)
+      : const Duration(seconds: 10);
+  final response = await http.get(offersUri).timeout(timeout);
   if (response.statusCode != 200) {
     throw StateError('Offers API returned HTTP ${response.statusCode}.');
   }
