@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'settings.dart';
 
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
@@ -398,6 +399,15 @@ class _LandingFooter extends StatelessWidget {
         backgroundColor: Color(0xFF86FF73),
         indicatorColor: Colors.transparent,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        onDestinationSelected: (index) {
+          if (index == 3) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>      (
+          builder: (_) => const SettingsPage(),
+              ),
+            );
+          }
+        },
         destinations: [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(
