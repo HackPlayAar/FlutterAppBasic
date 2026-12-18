@@ -7,16 +7,43 @@ import 'login.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Supabase.initialize(
-    url: const String.fromEnvironment('supabase_url'),
-    publishableKey: const String.fromEnvironment('supabase_public_key'),
-  );
+  final url = const String.fromEnvironment('supabase_url').trim();
+  final key = const String.fromEnvironment('supabase_public_key').trim();
+  final projectUri = Uri.tryParse(url);
+  if (projectUri == null ||
+      projectUri.scheme != 'https' ||
+      projectUri.host.isEmpty ||
+      key.isEmpty) {
+    runApp(
+      const MyApp(
+        home: Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Sign-in is unavailable because this build is missing valid '
+                  'Supabase settings. Rebuild with --dart-define-from-file=.env.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+
+  await Supabase.initialize(url: url, publishableKey: key);
 
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.home = const AuthGate()});
+
+  final Widget home;
 
   // This widget is the root of your application.
   @override
@@ -45,7 +72,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const AuthGate(),
+      home: home,
       debugShowCheckedModeBanner: false,
     );
   }

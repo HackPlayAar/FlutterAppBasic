@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginPage extends StatefulWidget {
@@ -99,11 +101,22 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       if (!opened) {
+        if (kDebugMode) {
+          debugPrint('Google sign-in: browser launch returned false');
+        }
         setState(() {
           _errorMessage = 'Could not open Google sign-in. Try again.';
         });
       }
-    } catch (_) {
+    } catch (error) {
+      if (kDebugMode) {
+        final reason = switch (error) {
+          PlatformException(:final code) => code,
+          AuthException(:final code) => code ?? 'AuthException',
+          _ => error.runtimeType.toString(),
+        };
+        debugPrint('Google sign-in: $reason');
+      }
       if (!mounted) return;
 
       setState(() {
