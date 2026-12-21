@@ -38,6 +38,8 @@ dependencies:
   supabase_flutter: ^2.18.5
   geolocator: ^14.2.0
   geocoding: ^5.1.0
+  image_picker: ^1.2.4
+  mime: ^2.1.0
 
 dev_dependencies:
   flutter_test:
