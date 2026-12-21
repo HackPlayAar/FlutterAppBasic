@@ -23,10 +23,9 @@ Future<String?> detectCurrentArea({bool requestPermission = false}) async {
       ),
     );
 
-    final places = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
-    ).timeout(const Duration(seconds: 8));
+    final places = await Geocoding()
+        .placemarkFromCoordinates(position.latitude, position.longitude)
+        .timeout(const Duration(seconds: 8));
 
     if (places.isEmpty) return null;
 
