@@ -1,36 +1,70 @@
 import 'package:flutter/material.dart';
 
+import 'location_picker.dart';
 import 'offers_api.dart';
 import 'settings.dart';
 
-class LandingPage extends StatelessWidget {
+class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
 
   @override
+  State<LandingPage> createState() => _LandingPageState();
+}
+
+class _LandingPageState extends State<LandingPage> {
+  String? _location;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentArea();
+  }
+
+  Future<void> _loadCurrentArea() async {
+    final area = await detectCurrentArea();
+    if (!mounted || area == null || _location != null) return;
+    setState(() => _location = area);
+  }
+
+  Future<void> _chooseLocation() async {
+    final selected = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const LocationPickerPage()),
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _location = selected);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _GreenHeader(),
-              SizedBox(height: 24),
-              _CategoryCards(),
-              SizedBox(height: 24),
-              _HomeOffers(),
-              SizedBox(height: 20),
+              _GreenHeader(
+                location: _location ?? 'Choose location',
+                onLocationTap: _chooseLocation,
+              ),
+              const SizedBox(height: 24),
+              const _CategoryCards(),
+              const SizedBox(height: 24),
+              const _HomeOffers(),
+              const SizedBox(height: 20),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: _LandingFooter(),
+      bottomNavigationBar: _LandingFooter(onLocationTap: _chooseLocation),
     );
   }
 }
 
 class _GreenHeader extends StatelessWidget {
-  const _GreenHeader();
+  const _GreenHeader({required this.location, required this.onLocationTap});
+
+  final String location;
+  final VoidCallback onLocationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +88,10 @@ class _GreenHeader extends StatelessWidget {
                   children: [
                     const _GreetingRow(),
                     const SizedBox(height: 12),
-                    const _LocationSearchBar(),
+                    _LocationSearchBar(
+                      location: location,
+                      onTap: onLocationTap,
+                    ),
                     const SizedBox(height: 12),
                     _OfferBanner(
                       imageHeight: (constraints.maxHeight * 0.36).clamp(
@@ -114,33 +151,39 @@ class _GreetingRow extends StatelessWidget {
 }
 
 class _LocationSearchBar extends StatelessWidget {
-  const _LocationSearchBar();
+  const _LocationSearchBar({required this.location, required this.onTap});
+
+  final String location;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color(0xFFD9FFD9),
-        borderRadius: BorderRadius.all(Radius.circular(28)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        child: Row(
-          children: [
-            Icon(Icons.search, size: 20, color: Colors.black87),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Mumbai',
-                style: TextStyle(fontSize: 14, color: Colors.black54),
-              ),
+    const radius = BorderRadius.all(Radius.circular(28));
+    return Material(
+      color: const Color(0xFFD9FFD9),
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                const Icon(Icons.location_on_outlined),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Icon(Icons.expand_more),
+              ],
             ),
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: Color(0xFFEFFFEF),
-              child: Icon(Icons.location_on, size: 20, color: Colors.black),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -481,7 +524,9 @@ class _SubwayCard extends StatelessWidget {
 }
 
 class _LandingFooter extends StatelessWidget {
-  const _LandingFooter();
+  const _LandingFooter({required this.onLocationTap});
+
+  final VoidCallback onLocationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -493,6 +538,10 @@ class _LandingFooter extends StatelessWidget {
         indicatorColor: Colors.transparent,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
         onDestinationSelected: (index) {
+          if (index == 1) {
+            onLocationTap();
+            return;
+          }
           if (index == 3) {
             Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
