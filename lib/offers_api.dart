@@ -8,16 +8,19 @@ class Offer {
     required this.brand,
     required this.title,
     required this.description,
+    this.category = '',
   });
 
   final String brand;
   final String title;
   final String description;
+  final String category;
 
   factory Offer.fromJson(Map<String, dynamic> json) => Offer(
     brand: json['brand'] as String,
     title: json['title'] as String,
     description: json['description'] as String,
+    category: json['category'] as String? ?? '',
   );
 }
 
