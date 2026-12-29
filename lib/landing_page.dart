@@ -4,6 +4,8 @@ import 'location_picker.dart';
 import 'offers_api.dart';
 import 'settings.dart';
 
+import 'offer_search_Page.dart';
+
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
 
@@ -540,6 +542,12 @@ class _LandingFooter extends StatelessWidget {
         onDestinationSelected: (index) {
           if (index == 1) {
             onLocationTap();
+            return;
+          }
+          if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OfferSearchPage()),
+            );
             return;
           }
           if (index == 3) {
