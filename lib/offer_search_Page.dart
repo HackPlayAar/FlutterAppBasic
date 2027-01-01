@@ -12,6 +12,7 @@ class OfferSearchPage extends StatefulWidget {
 class _OfferSearchPageState extends State<OfferSearchPage> {
   late Future<List<Offer>> _offers = fetchOffers();
   String _query = '';
+  String? _selectedCategory;
 
   bool _matchesQuery(Offer offer) {
     final text = [
@@ -47,6 +48,31 @@ class _OfferSearchPageState extends State<OfferSearchPage> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: _selectedCategory == null,
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = null);
+                    },
+                  ),
+                  for (final category in const ['Food', 'Transport'])
+                    ChoiceChip(
+                      label: Text(category),
+                      selected: _selectedCategory == category,
+                      onSelected: (selected) {
+                        setState(() {
+                          _selectedCategory = selected ? category : null;
+                        });
+                      },
+                    ),
+                ],
+              ),
+            ),
             Expanded(
               child: FutureBuilder<List<Offer>>(
                 future: _offers,
@@ -73,7 +99,15 @@ class _OfferSearchPageState extends State<OfferSearchPage> {
                   }
 
                   final offers = snapshot.data ?? const <Offer>[];
-                  final results = offers.where(_matchesQuery).toList();
+                  final selectedCategory = _selectedCategory?.toLowerCase();
+
+                  final results = offers.where((offer) {
+                    final matchesCategory =
+                        selectedCategory == null ||
+                        offer.category.trim().toLowerCase() == selectedCategory;
+
+                    return matchesCategory && _matchesQuery(offer);
+                  }).toList();
 
                   if (results.isEmpty) {
                     return Center(
