@@ -1,12 +1,11 @@
-from pydantic import BaseModel, Field
+from datetime import date
+from pydantic import BaseModel
 
-
-class OfferCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
-    brand: str = Field(min_length=1, max_length=80)
-    category: str = Field(min_length=1, max_length=80)
-    description: str = Field(min_length=1, max_length=1000)
-
-
-class Offer(OfferCreate):
+class Offer(BaseModel):
     id: int
+    offer_key: str
+    title: str
+    brand: str
+    category: str
+    description: str
+    expires_on: date | None = None
