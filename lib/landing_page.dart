@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'location_picker.dart';
@@ -255,85 +256,92 @@ class _CategoryCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _CategoryCard(
-                title: 'Food',
-                time: 'In 30 min',
-                imagePath: 'assets/images/food.png',
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: _CategoryCard(
-                title: 'Market',
-                time: 'In 35 min',
-                imagePath: 'assets/images/market.png',
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: _CategoryCard(
-                title: 'Delivery',
-                time: 'In 1 hour',
-                imagePath: 'assets/images/delivery.png',
-              ),
-            ),
-          ],
-        ),
+    const categories = [
+      ('Food', Icons.restaurant_outlined),
+      ('Transport', Icons.directions_car_outlined),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
       ),
-    );
-  }
-}
 
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({
-    required this.title,
-    required this.time,
-    required this.imagePath,
-  });
-
-  final String title;
-  final String time;
-  final String imagePath;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFD9FFD9),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          Text(
-            time,
-            style: const TextStyle(fontSize: 11, color: Colors.black87),
-          ),
-          const Spacer(),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Image.asset(
-                imagePath,
-                width: 70,
-                height: 60,
-                fit: BoxFit.contain,
+          for (final category in categories)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+
+                child: InkWell(
+                  borderRadius:
+                      BorderRadius.circular(16),
+
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OfferSearchPage(
+                          initialCategory:
+                              category.$1,
+                        ),
+                      ),
+                    );
+                  },
+
+                  child: Container(
+                    padding:
+                        const EdgeInsets.all(18),
+
+                    decoration: BoxDecoration(
+                      color: const Color(
+                        0xFFD9FFD9,
+                      ),
+
+                      borderRadius:
+                          BorderRadius.circular(
+                        16,
+                      ),
+                    ),
+
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+
+                      children: [
+                        Icon(
+                          category.$2,
+                          size: 30,
+                          color: Colors.black87,
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        Text(
+                          category.$1,
+
+                          style:
+                              const TextStyle(
+                            fontSize: 17,
+                            fontWeight:
+                                FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        const Text(
+                          'View offers',
+                          style: TextStyle(
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
